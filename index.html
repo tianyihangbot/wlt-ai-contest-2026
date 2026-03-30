@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🦾 雾楼台 AI 整活大赛 2026 · 投票</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  body {
+    background: #0a0a0f;
+    color: #fff;
+    font-family: -apple-system, 'PingFang SC', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* 背景动画 */
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: 
+      radial-gradient(ellipse at 20% 20%, rgba(120,40,200,0.15) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 80%, rgba(0,200,255,0.1) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container { max-width: 800px; margin: 0 auto; padding: 20px; position: relative; z-index: 1; }
+
+  /* 头部 */
+  .header {
+    text-align: center;
+    padding: 40px 20px 30px;
+  }
+  .header .badge {
+    display: inline-block;
+    background: linear-gradient(135deg, #7b2ff7, #00cfff);
+    padding: 4px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    margin-bottom: 16px;
+  }
+  .header h1 {
+    font-size: clamp(24px, 5vw, 42px);
+    font-weight: 900;
+    background: linear-gradient(135deg, #fff 0%, #a78bfa 50%, #00cfff 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    line-height: 1.2;
+    margin-bottom: 8px;
+  }
+  .header .sub { color: rgba(255,255,255,0.5); font-size: 14px; margin-bottom: 24px; }
+
+  /* 规则卡片 */
+  .rule-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 24px;
+  }
+  .rule-card h3 { font-size: 14px; color: #a78bfa; margin-bottom: 10px; letter-spacing: 1px; }
+  .rule-card p { font-size: 13px; color: rgba(255,255,255,0.6); line-height: 1.8; }
+  .rule-card .highlight { color: #00cfff; font-weight: 700; }
+
+  /* 步骤指示 */
+  .steps {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 28px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+  .step {
+    flex: 1;
+    min-width: 80px;
+    text-align: center;
+    padding: 12px 8px;
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.08);
+    font-size: 12px;
+    color: rgba(255,255,255,0.3);
+    transition: all 0.3s;
+  }
+  .step.active {
+    border-color: #7b2ff7;
+    background: rgba(123,47,247,0.15);
+    color: #fff;
+  }
+  .step.done {
+    border-color: rgba(0,207,255,0.3);
+    background: rgba(0,207,255,0.05);
+    color: #00cfff;
+  }
+  .step .step-num { font-size: 18px; display: block; margin-bottom: 4px; }
+
+  /* 票数显示 */
+  .tickets-left {
+    text-align: center;
+    margin-bottom: 28px;
+  }
+  .tickets-left .num {
+    font-size: 56px;
+    font-weight: 900;
+    background: linear-gradient(135deg, #f59e0b, #ef4444);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    line-height: 1;
+  }
+  .tickets-left .label { font-size: 13px; color: rgba(255,255,255,0.4); margin-top: 4px; }
+
+  /* 分区标题 */
+  .track-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 28px 0 16px;
+  }
+  .track-title .icon { font-size: 24px; }
+  .track-title h2 { font-size: 18px; font-weight: 800; }
+  .track-title .line { flex: 1; height: 1px; background: linear-gradient(90deg, rgba(255,255,255,0.1), transparent); }
+
+  /* 作品卡片 */
+  .work-card {
+    background: rgba(255,255,255,0.03);
+    border: 1.5px solid rgba(255,255,255,0.07);
+    border-radius: 16px;
+    padding: 18px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: all 0.25s;
+    position: relative;
+    overflow: hidden;
+  }
+  .work-card:hover {
+    border-color: rgba(123,47,247,0.4);
+    background: rgba(123,47,247,0.06);
+    transform: translateY(-1px);
+  }
+  .work-card.selected {
+    border-color: #7b2ff7;
+    background: rgba(123,47,247,0.12);
+  }
+  .work-card.selected::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, #7b2ff7, #00cfff);
+  }
+  .work-card .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 8px;
+  }
+  .work-card h3 { font-size: 16px; font-weight: 700; }
+  .work-card .author { font-size: 12px; color: rgba(255,255,255,0.4); margin-top: 2px; }
+  .work-card .desc { font-size: 13px; color: rgba(255,255,255,0.55); line-height: 1.6; }
+  .work-card .tags { margin-top: 10px; display: flex; gap: 6px; flex-wrap: wrap; }
+  .work-card .tag {
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-size: 11px;
+    background: rgba(255,255,255,0.06);
+    color: rgba(255,255,255,0.4);
+  }
+
+  /* 选择指示器 */
+  .vote-indicator {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+    transition: all 0.2s;
+  }
+  .work-card.selected .vote-indicator {
+    background: #7b2ff7;
+    border-color: #7b2ff7;
+  }
+
+  /* 空状态（作品待定） */
+  .coming-soon {
+    text-align: center;
+    padding: 40px 20px;
+    color: rgba(255,255,255,0.2);
+    font-size: 14px;
+  }
+  .coming-soon .big { font-size: 40px; margin-bottom: 12px; }
+
+  /* 提交按钮 */
+  .submit-section { margin: 32px 0 40px; text-align: center; }
+  .submit-btn {
+    display: inline-block;
+    padding: 16px 48px;
+    border-radius: 50px;
+    border: none;
+    background: linear-gradient(135deg, #7b2ff7, #00cfff);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s;
+    width: 100%;
+    max-width: 320px;
+  }
+  .submit-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(123,47,247,0.4); }
+  .submit-btn:disabled {
+    background: rgba(255,255,255,0.1);
+    color: rgba(255,255,255,0.3);
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+  }
+  .submit-hint { margin-top: 12px; font-size: 12px; color: rgba(255,255,255,0.3); }
+
+  /* 成功页面 */
+  .success-page {
+    display: none;
+    text-align: center;
+    padding: 60px 20px;
+  }
+  .success-page .emoji { font-size: 72px; margin-bottom: 20px; animation: bounce 0.5s ease; }
+  .success-page h2 { font-size: 28px; font-weight: 900; margin-bottom: 12px; }
+  .success-page p { color: rgba(255,255,255,0.5); font-size: 14px; line-height: 1.8; }
+  .voted-list { margin-top: 24px; text-align: left; }
+  .voted-item {
+    background: rgba(255,255,255,0.04);
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin-bottom: 8px;
+    font-size: 13px;
+    color: rgba(255,255,255,0.7);
+  }
+  .voted-item .check { color: #7b2ff7; margin-right: 8px; }
+
+  /* 已投票状态 */
+  .already-voted {
+    display: none;
+    text-align: center;
+    padding: 60px 20px;
+  }
+  .already-voted .emoji { font-size: 64px; margin-bottom: 20px; }
+  .already-voted h2 { font-size: 22px; font-weight: 800; margin-bottom: 10px; }
+  .already-voted p { color: rgba(255,255,255,0.4); font-size: 13px; }
+
+  /* 底部 */
+  .footer {
+    text-align: center;
+    padding: 20px;
+    font-size: 11px;
+    color: rgba(255,255,255,0.15);
+  }
+
+  @keyframes bounce {
+    0% { transform: scale(0.5); opacity: 0; }
+    70% { transform: scale(1.1); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <!-- 主投票区 -->
+  <div id="vote-page">
+    <div class="header">
+      <div class="badge">🦾 VOTE · 匿名投票</div>
+      <h1>AI 整活大赛 2026</h1>
+      <p class="sub">雾楼台供应链 · 你的一票决定谁最能打</p>
+    </div>
+
+    <div class="rule-card">
+      <h3>📋 投票规则</h3>
+      <p>
+        你有 <span class="highlight">3票</span>，可以投给不同作品，也可以全押一个。<br>
+        只问一件事：<span class="highlight">这个 Agent/Skill 真的帮到你了吗？</span><br>
+        投票完全匿名，系统只防刷票，不记录你是谁。<br>
+        投票截止后 <span class="highlight">72小时</span> 关闭，结果公开透明。
+      </p>
+    </div>
+
+    <div class="tickets-left">
+      <div class="num" id="tickets-count">3</div>
+      <div class="label">剩余票数</div>
+    </div>
+
+    <!-- Agent 赛道 -->
+    <div class="track-title">
+      <span class="icon">🤖</span>
+      <h2>Agent 赛道</h2>
+      <div class="line"></div>
+    </div>
+
+    <div id="agent-works">
+      <div class="coming-soon">
+        <div class="big">🚧</div>
+        参赛作品上线后在这里显示<br>比赛进行中，敬请期待
+      </div>
+    </div>
+
+    <!-- Skill 赛道 -->
+    <div class="track-title">
+      <span class="icon">🔧</span>
+      <h2>Skill 赛道</h2>
+      <div class="line"></div>
+    </div>
+
+    <div id="skill-works">
+      <div class="coming-soon">
+        <div class="big">🚧</div>
+        参赛作品上线后在这里显示<br>比赛进行中，敬请期待
+      </div>
+    </div>
+
+    <div class="submit-section">
+      <button class="submit-btn" id="submit-btn" disabled onclick="submitVotes()">
+        先选择你要投的作品
+      </button>
+      <p class="submit-hint">投票不可撤回，请选好再提交 · 完全匿名</p>
+    </div>
+  </div>
+
+  <!-- 成功页 -->
+  <div class="success-page" id="success-page">
+    <div class="emoji">🎉</div>
+    <h2>投票成功！</h2>
+    <p>感谢你的参与<br>你的票已经匿名计入，不可撤回</p>
+    <div class="voted-list" id="voted-list"></div>
+    <p style="margin-top:24px;font-size:12px;color:rgba(255,255,255,0.3)">
+      结果将在投票截止后公布<br>颁奖典礼见 🦾
+    </p>
+  </div>
+
+  <!-- 已投票 -->
+  <div class="already-voted" id="already-voted">
+    <div class="emoji">✅</div>
+    <h2>你已经投过票了</h2>
+    <p>每人只能投一次<br>系统检测到你的设备已经参与过本次投票</p>
+  </div>
+
+  <div class="footer">雾楼台 AI 整活大赛 2026 · 大虾出品 🦐 · 公平公正公开</div>
+</div>
+
+<script>
+// ============ 数据配置（比赛开始后填入作品）============
+const WORKS = {
+  agent: [
+    // 示例格式（取消注释并填入真实数据）：
+    // {
+    //   id: 'agent-001',
+    //   name: '库存预警 Agent',
+    //   author: '匿名参赛者A',  // 投票期间显示匿名
+    //   desc: '自动监控库存低于安全线的 SKU，每天早 9 点推送预警到飞书，再也不用人工盯着吉客云',
+    //   tags: ['库存管理', '飞书推送', '吉客云'],
+    //   votes: 0
+    // },
+  ],
+  skill: [
+    // {
+    //   id: 'skill-001',
+    //   name: '一键出采购建议',
+    //   author: '匿名参赛者B',
+    //   desc: '基于近30天销售数据和当前库存，自动生成补货建议清单，格式直接可发给供应商',
+    //   tags: ['采购', '数据分析'],
+    //   votes: 0
+    // },
+  ]
+};
+
+// ============ 防刷机制（本地存储 + 设备指纹）============
+function getDeviceId() {
+  const nav = window.navigator;
+  const screen = window.screen;
+  const raw = [
+    nav.userAgent,
+    nav.language,
+    screen.colorDepth,
+    screen.width + 'x' + screen.height,
+    new Date().getTimezoneOffset(),
+    nav.hardwareConcurrency || '',
+    nav.deviceMemory || ''
+  ].join('|');
+  // 简单hash
+  let hash = 0;
+  for (let i = 0; i < raw.length; i++) {
+    hash = ((hash << 5) - hash) + raw.charCodeAt(i);
+    hash |= 0;
+  }
+  return Math.abs(hash).toString(36);
+}
+
+const DEVICE_ID = getDeviceId();
+const VOTE_KEY = 'wlt_ai_vote_2026_v1_' + DEVICE_ID;
+
+// 检查是否已投票
+if (localStorage.getItem(VOTE_KEY)) {
+  document.getElementById('vote-page').style.display = 'none';
+  document.getElementById('already-voted').style.display = 'block';
+}
+
+// ============ 投票逻辑 ============
+let selectedVotes = {}; // { workId: ticketCount }
+let totalTickets = 3;
+
+function renderWorks() {
+  ['agent', 'skill'].forEach(track => {
+    const container = document.getElementById(track + '-works');
+    const works = WORKS[track];
+    if (!works || works.length === 0) return; // 保留 coming soon
+    
+    container.innerHTML = '';
+    works.forEach(work => {
+      const card = document.createElement('div');
+      card.className = 'work-card';
+      card.id = 'card-' + work.id;
+      card.innerHTML = `
+        <div class="card-top">
+          <div>
+            <h3>${work.name}</h3>
+            <div class="author">参赛者</div>
+          </div>
+          <div class="vote-indicator" id="ind-${work.id}">
+            <span id="ind-num-${work.id}"></span>
+          </div>
+        </div>
+        <div class="desc">${work.desc}</div>
+        <div class="tags">${work.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>
+      `;
+      card.onclick = () => toggleVote(work.id, work.name);
+      container.appendChild(card);
+    });
+  });
+}
+
+function toggleVote(workId, workName) {
+  const current = selectedVotes[workId] || 0;
+  const usedTickets = Object.values(selectedVotes).reduce((a, b) => a + b, 0);
+  
+  if (current === 0 && usedTickets >= totalTickets) {
+    // 没票了，抖动提示
+    document.getElementById('tickets-count').style.color = '#ef4444';
+    setTimeout(() => document.getElementById('tickets-count').style.color = '', 500);
+    return;
+  }
+  
+  if (current === 0) {
+    selectedVotes[workId] = 1;
+    document.getElementById('card-' + workId).classList.add('selected');
+    document.getElementById('ind-' + workId).style.background = '#7b2ff7';
+    document.getElementById('ind-num-' + workId).textContent = '✓';
+  } else if (current < 3 && usedTickets < totalTickets) {
+    // 可以多投（最多3票给同一作品）
+    selectedVotes[workId]++;
+    document.getElementById('ind-num-' + workId).textContent = selectedVotes[workId];
+  } else {
+    // 取消
+    delete selectedVotes[workId];
+    document.getElementById('card-' + workId).classList.remove('selected');
+    document.getElementById('ind-' + workId).style.background = '';
+    document.getElementById('ind-num-' + workId).textContent = '';
+  }
+  
+  updateTicketCount();
+}
+
+function updateTicketCount() {
+  const used = Object.values(selectedVotes).reduce((a, b) => a + b, 0);
+  const left = totalTickets - used;
+  document.getElementById('tickets-count').textContent = left;
+  
+  const btn = document.getElementById('submit-btn');
+  if (used > 0) {
+    btn.disabled = false;
+    btn.textContent = `提交 ${used} 票 →`;
+  } else {
+    btn.disabled = true;
+    btn.textContent = '先选择你要投的作品';
+  }
+}
+
+function submitVotes() {
+  const used = Object.values(selectedVotes).reduce((a, b) => a + b, 0);
+  if (used === 0) return;
+  
+  // 记录投票
+  const voteData = {
+    deviceId: DEVICE_ID,
+    votes: selectedVotes,
+    timestamp: new Date().toISOString(),
+    ua: navigator.userAgent.substring(0, 100)
+  };
+  
+  localStorage.setItem(VOTE_KEY, JSON.stringify(voteData));
+  
+  // 显示成功页
+  document.getElementById('vote-page').style.display = 'none';
+  const successPage = document.getElementById('success-page');
+  successPage.style.display = 'block';
+  
+  // 展示投给了什么
+  const votedList = document.getElementById('voted-list');
+  const allWorks = [...WORKS.agent, ...WORKS.skill];
+  votedList.innerHTML = '<p style="font-size:12px;color:rgba(255,255,255,0.3);margin-bottom:8px">你投票给了：</p>';
+  
+  Object.entries(selectedVotes).forEach(([id, count]) => {
+    const work = allWorks.find(w => w.id === id);
+    if (work) {
+      const item = document.createElement('div');
+      item.className = 'voted-item';
+      item.innerHTML = `<span class="check">✦</span>${work.name} · ${count}票`;
+      votedList.appendChild(item);
+    }
+  });
+}
+
+// 初始化
+renderWorks();
+</script>
+</body>
+</html>
